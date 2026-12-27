@@ -22,20 +22,55 @@ run(){
 }
 for arch in x86/64 ath79/generic mediatek/filogic;do
  printf 'DISTRIB_RELEASE=25.12.6\nDISTRIB_TARGET=%s\n' "$arch" >"$d/etc/openwrt_release"
- for variant in bootstrap-dark bootstrap-light custom; do
-  echo "/luci-static/$variant" >"$d/luci.main.mediaurlbase"
-  if output=$(run check 2>&1); then exit 3; fi
-  grep -Fq 'Select Bootstrap first' <<<"$output"
-  test "$(cat "$d/luci.main.mediaurlbase")" = "/luci-static/$variant"
+ theme="$d/luci.main.mediaurlbase"
+ state="$d/root/unified-portable"
+ echo /luci-static/custom >"$theme"
+ for act in check install full;do
+  if run "$act" >"$d/log" 2>&1;then exit 3;fi
+  grep -Fq 'Unsupported theme' "$d/log"
+  test "$(cat "$theme")" = /luci-static/custom
  done
- echo /luci-static/bootstrap >"$d/luci.main.mediaurlbase"
- run check;run install;run install;run rollback;run enable
- test ! -f "$d/usr/libexec/rpcd/unified.tunnel"
- run full;run check
- run remove
- test "$(cat "$d/luci.main.mediaurlbase")" = /luci-static/bootstrap
+ for variant in bootstrap-dark bootstrap-light bootstrap; do
+  initial=/luci-static/$variant
+  echo "$initial" >"$theme"
+  run check
+  test "$(cat "$theme")" = "$initial"
+  test ! -f "$state/owner"
+  run install
+  test "$(cat "$theme")" = /luci-static/dark-ui
+  run install
+  test "$(cat "$state/previous")" = "$initial"
+  run rollback
+  test "$(cat "$theme")" = "$initial"
+  run enable
+  test ! -f "$d/usr/libexec/rpcd/unified.tunnel"
+  run full;run check
+  run remove
+  test "$(cat "$theme")" = "$initial"
+  test ! -e "$state/previous"
+ done
 done
+run install
+echo 094b1 >"$state/owner"
+rm "$state/previous"
+run check
+test "$(cat "$state/owner")" = 094b1
+run install
+test "$(cat "$state/previous")" = /luci-static/bootstrap
+run rollback
+echo /luci-static/bootstrap-dark >"$theme"
+run enable
+test "$(cat "$state/previous")" = /luci-static/bootstrap-dark
+echo /bogus >"$state/previous"
+if run rollback;then exit 4;fi
+test "$(cat "$theme")" = /luci-static/dark-ui
+echo /luci-static/bootstrap-dark >"$state/previous"
+echo /luci-static/custom >"$theme"
+run rollback;run remove
+test "$(cat "$theme")" = /luci-static/custom
+echo /luci-static/bootstrap-light >"$theme"
 echo bad >>"$d/www/luci-static/bootstrap/cascade.css"
 if run install;then exit 2;fi
+test "$(cat "$theme")" = /luci-static/bootstrap-light
 test ! -e "$d/www/luci-static/dark-ui"
 echo PASS

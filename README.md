@@ -6,7 +6,7 @@
 
 [Releases](https://github.com/sperepechin/luci-theme-unified/releases) · [Holiday announcement](docs/holiday.md) · [Report a device](https://github.com/sperepechin/luci-theme-unified/issues/new?template=device.md)
 
-**0.9.4-beta.1 · First public beta** — A LuCI theme for existing OpenWrt installations. Choose a light or dark palette, adjust card and background colors, arrange dashboard sections and inspect traffic, Ethernet links and diagnostics. Fonts and icons are bundled locally. No account or cloud service is required for the theme.
+**0.9.4-beta.2 · Public beta 2** — A LuCI theme for existing OpenWrt installations. Choose a light or dark palette, adjust card and background colors, arrange dashboard sections and inspect traffic, Ethernet links and diagnostics. Fonts and icons are bundled locally. No account or cloud service is required for the theme.
 
 | Dark | Light |
 | --- | --- |
@@ -28,12 +28,12 @@ Use a clean Bootstrap installation on OpenWrt 25.12.x with LuCI ucode templates,
 
 ## Quick start
 
-**The first install requires plain Bootstrap.** Bootstrap Dark, Bootstrap Light and third-party themes are rejected. You can choose a light or dark palette in Unified UI afterwards.
+**Bootstrap, Bootstrap Dark and Bootstrap Light are supported.** The installer activates Unified UI directly. It stops on third-party themes.
 
 1. Back up your settings, apply or revert pending changes and note your previous theme. Remove older TR.cmd or Universal Test 1 installations with their original tools first.
-2. In LuCI open **System → System → Language and Style → Design**. Select **Bootstrap** and click **Save & Apply**. Skip this if already selected. Stop if Bootstrap is missing.
-3. Optionally run `uci get luci.main.mediaurlbase` over SSH on the router. The expected output is `/luci-static/bootstrap`. Do not run that path as a command. At a `root@…:~#` prompt, type `exit` to return to your computer. Keep SSH available for recovery.
-4. On your computer download [Unified-UI-0.9.4-beta.1.zip and SHA256SUMS](https://github.com/sperepechin/luci-theme-unified/releases/tag/v0.9.4-beta.1), verify SHA-256 and extract the entire ZIP. Open a terminal in the folder containing `UI.cmd` and `UI.tgz`. Install the OpenSSH client if needed. Substitute your router’s IPv4 address below.
+2. Keep the desired Bootstrap variant selected under LuCI → System → System → Language and Style → Design. For an unmodified Beta 1 installation, use the new Beta 2 folder for all commands. Active Beta 1 defaults to plain Bootstrap on rollback. To save Dark or Light instead, select and apply it in LuCI **before** installing Beta 2.
+3. Optionally run `uci get luci.main.mediaurlbase` over SSH. The returned path is output, not a command. Type `exit` to return to your computer. Keep SSH available for recovery.
+4. On your computer download [Unified-UI-0.9.4-beta.2.zip and SHA256SUMS](https://github.com/sperepechin/luci-theme-unified/releases/tag/v0.9.4-beta.2), verify SHA-256 and extract the entire ZIP. Open a terminal in the folder containing `UI.cmd` and `UI.tgz`. Install the OpenSSH client if needed. Substitute your router’s IPv4 address below.
 
 ### Check from your computer
 
@@ -51,11 +51,11 @@ Linux / macOS
 sh ui.sh check 192.168.1.1
 ```
 
-**Only continue after `Theme checks passed`.** For `STOP: Select Bootstrap first`, repeat step 2 and run the check again. Stop on `Untested Bootstrap CSS` or any other error. Never bypass checks. The `Optional modules need` message applies only to `full`.
+**Only continue after `Theme checks passed`.** Review `Rollback target`. For `Unsupported theme`, select a supported theme and check again. Stop on `Untested Bootstrap CSS` or any other error. Never bypass checks. The `Optional modules need` message applies only to `full`.
 
 ### Install the theme from your computer
 
-The `install` command leaves Podkop, DNS and firewall settings alone. The `rollback` command restores plain Bootstrap. If you previously used Dark or Light, reselect it manually in LuCI after rollback.
+The `install` command leaves Podkop, DNS and firewall settings alone. Both `rollback` and `remove` restore the saved variant only while Unified UI is active. After rollback, `enable` remembers the currently selected Bootstrap variant.
 
 Windows PowerShell
 
@@ -76,7 +76,7 @@ Stop on any error. Refresh the browser after installation. Replace install with 
 | check | Read compatibility details. No persistent configuration change. |
 | install | Enable the theme only. Back up LuCI under /root/unified-portable. |
 | full | Also install experimental Podkop 0.7.24 and AdGuard Home adapters. Restarts rpcd. Sign in again. |
-| rollback | Return to Bootstrap. Optional adapters remain installed. |
+| rollback | Restore the saved Bootstrap variant. Optional adapters remain installed. |
 | enable | Reactivate the installed theme. |
 | remove | Remove managed files, retaining the backup and any AdGuard credentials. |
 

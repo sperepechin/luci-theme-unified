@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-tag=v0.9.4-beta.1
+tag=v0.9.4-beta.2
 gh auth status
 test -z "$(git status --porcelain)"
 bash build.sh

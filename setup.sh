@@ -16,6 +16,7 @@ key=luci.themes.DarkUI
 lock=$root/tmp/unified-ui-installer.lock
 mkdir "$lock" || fail busy
 dirty=0;added=0
+restore=$base
 cfg(){ uci -t "$data/stage" "$@"; }
 pairs='unified.tunnel:/usr/libexec/rpcd/unified.tunnel unified.agh:/usr/libexec/rpcd/unified.agh acl.json:/usr/share/rpcd/acl.d/unified-dashboard.json menu.json:/usr/share/luci/menu.d/unified-agh.json adguard.js:/www/luci-static/resources/view/unified/adguard.js agh-login:/usr/libexec/unified-agh-login unified_agh.uc:/usr/share/ucode/luci/controller/unified_agh.uc'
 refresh(){ rm -f "$root"/tmp/luci-indexcache*; "$root/etc/init.d/rpcd" restart; }
@@ -26,10 +27,10 @@ finish(){
  if [ "$rc" != 0 ];then
   if [ "$dirty" = 1 ];then
    if [ "$(uci -q get luci.main.mediaurlbase)" = "$m" ];then
-    cfg set "luci.main.mediaurlbase=$base";cfg delete "$key";cfg commit luci
+    cfg set "luci.main.mediaurlbase=$restore";cfg delete "$key";cfg commit luci
    fi
-   if [ "$(uci -q get luci.main.mediaurlbase)" = "$base" ];then
-    rm -rf "$w" "$t";rm -f "$b/owner"
+   if [ "$(uci -q get luci.main.mediaurlbase)" = "$restore" ];then
+    rm -rf "$w" "$t";rm -f "$b/owner" "$b/previous"
    fi
   fi
   if [ "$added" = 1 ];then
@@ -48,7 +49,15 @@ cur=$(uci get luci.main.mediaurlbase)
 entry=$(uci -q get "$key" || :)
 own=0;full=0
 if [ -f "$b/owner" ];then
- [ "$(cat "$b/owner")" = 094b1 ] && [ "$entry" = "$m" ] || fail ownership
+ [ "$entry" = "$m" ] || fail ownership
+ case "$(cat "$b/owner")" in
+  094b1) echo 'Beta 1 installation: original variant unknown. Defaulting to Bootstrap.';;
+  094b2)
+   [ ! -L "$b/previous" ] && [ -f "$b/previous" ] || fail 'Missing saved theme'
+   restore=$(cat "$b/previous")
+   case "$restore" in "$base"|"$base-dark"|"$base-light") :;; *) fail 'Invalid saved theme';;esac;;
+  *) fail ownership;;
+ esac
  own=1
  if [ -f "$b/full" ];then full=1;fi
 else
@@ -56,7 +65,8 @@ else
 fi
 if [ "$action" = rollback ];then
  [ "$own" = 1 ] && [ -s "$root/www/luci-static/bootstrap/cascade.css" ] || fail ownership
- if [ "$cur" = "$m" ];then cfg set "luci.main.mediaurlbase=$base";cfg commit luci;fi
+ if [ "$cur" = "$m" ];then cfg set "luci.main.mediaurlbase=$restore";cfg commit luci;fi
+ echo "Current theme: $(uci get luci.main.mediaurlbase)"
  echo 'Theme disabled. Optional integration files retained.';exit
 fi
 same(){ [ -f "$1" ] && [ -f "$2" ] && [ "$(sha256sum <"$1")" = "$(sha256sum <"$2")" ]; }
@@ -71,21 +81,25 @@ if [ "$own" = 1 ];then
 fi
 if [ "$action" = remove ];then
  [ "$own" = 1 ] || fail ownership
- if [ "$cur" = "$m" ];then [ -s "$root/www/luci-static/bootstrap/cascade.css" ] || fail bootstrap;cfg set "luci.main.mediaurlbase=$base";fi
+ if [ "$cur" = "$m" ];then [ -s "$root/www/luci-static/bootstrap/cascade.css" ] || fail bootstrap;cfg set "luci.main.mediaurlbase=$restore";fi
  cfg delete "$key";cfg commit luci
  for f in web/*;do rm "$w/${f##*/}";done
  for f in templates/*;do rm "$t/${f##*/}";done
  rmdir "$w" "$t" 2>/dev/null || :
  if [ "$full" = 1 ];then for pair in $pairs;do rm "$root${pair#*:}";done;rm "$b/full";fi
- rm "$b/owner"
+ rm -f "$b/owner" "$b/previous"
  if [ "$full" = 1 ];then refresh;fi
  echo "Removed. Backup kept in $b";exit
 fi
 . "$root/etc/openwrt_release"
 echo "OpenWrt $DISTRIB_RELEASE / $DISTRIB_TARGET / current theme $cur"
 case "$DISTRIB_RELEASE" in 25.12.*) ;; *) fail 'requires OpenWrt 25.12.x';;esac
-case "$cur" in "$base"|"$m") ;; *) fail 'Select Bootstrap first. LuCI > System > System > Language and Style > Design > Bootstrap (not Dark or Light). Save & Apply, then run check again on your computer.';;esac
-[ "$own" = 1 ] || [ "$cur" = "$base" ] || fail unmanaged
+case "$cur" in
+ "$base"|"$base-dark"|"$base-light") restore=$cur;;
+ "$m") [ "$own" = 1 ] || fail unmanaged;;
+ *) fail 'Unsupported theme. Select Bootstrap, Bootstrap Dark or Bootstrap Light in LuCI first.';;
+esac
+echo "Rollback target: $restore"
 for path in usr/share/ucode/luci/template/themes/bootstrap/header.ut usr/share/ucode/luci/template/themes/bootstrap/footer.ut usr/share/ucode/luci/template/themes/bootstrap/sysauth.ut www/luci-static/bootstrap/mobile.css www/luci-static/resources/menu-bootstrap.js www/luci-static/resources/cbi.js www/luci-static/resources/luci.js;do [ -s "$root/$path" ] || fail "$path";done
 css=$(sha256sum "$root/www/luci-static/bootstrap/cascade.css")
 echo "Bootstrap CSS ${css%% *}"
@@ -113,7 +127,15 @@ if [ "$own" = 0 ];then
  mkdir "$w" "$t";cp web/* "$w/";cp templates/* "$t/"
  chmod 755 "$w" "$t";chmod 644 "$w"/* "$t"/*
  verify "$w" web;verify "$t" templates
- echo 094b1 >"$b/owner"
+fi
+# Keep the original variant on reinstall. Capture a new choice after rollback.
+if [ "$cur" != "$m" ] || [ "$(cat "$b/owner")" = 094b1 ];then
+ tmp=$(mktemp "$b/previous.XXXXXX")
+ printf '%s\n' "$restore" >"$tmp"
+ mv -f "$tmp" "$b/previous"
+ tmp=$(mktemp "$b/owner.XXXXXX")
+ echo 094b2 >"$tmp"
+ mv -f "$tmp" "$b/owner"
 fi
 if [ "$action" = full ] && [ "$full" = 0 ];then
  added=1
@@ -128,4 +150,4 @@ if [ "$action" = full ] && [ "$full" = 0 ];then
 fi
 if [ "$cur" != "$m" ];then cfg set "$key=$m";cfg set "luci.main.mediaurlbase=$m";cfg commit luci;fi
 dirty=0;added=0
-echo 'Unified UI 0.9.4-beta.1 enabled'
+echo 'Unified UI 0.9.4-beta.2 enabled'

@@ -1,10 +1,13 @@
-# Unified UI 0.9.4-beta.1
+## Unified UI 0.9.4 Beta 2 · OpenWrt 25.12.x
 
-**Before installing / Перед установкой**
+[Русская инструкция](https://github.com/sperepechin/luci-theme-unified/blob/v0.9.4-beta.2/README.ru.md#установка) · [English guide](https://github.com/sperepechin/luci-theme-unified/blob/v0.9.4-beta.2/README.md#quick-start)
 
-- [RU · Пошаговая установка](https://github.com/sperepechin/luci-theme-unified/blob/main/README.ru.md#установка) — В LuCI выберите **Система → Система → Язык и стиль → Bootstrap**. Варианты Dark и Light не подходят. Сохраните и примените. Выйдите из SSH через `exit`. Запускайте `UI.cmd` в PowerShell на компьютере из полностью распакованного архива. Сначала выполните `check`, затем `install` только после `Theme checks passed`.
-- [EN · Installation guide](https://github.com/sperepechin/luci-theme-unified#quick-start) — In LuCI select **System → System → Language and Style → Design → Bootstrap** (not Dark or Light). Save & Apply. Leave SSH with `exit`. Run `UI.cmd` in Windows PowerShell or `sh ui.sh` on Linux/macOS from the extracted folder on your computer. Run `check` first. Only run `install` after `Theme checks passed`.
+**RU** Оставьте Bootstrap, Bootstrap Dark или Bootstrap Light. Установщик запомнит активный вариант и включит Unified UI. Повторная установка поверх активной темы сохраняет исходный выбор. При откате или удалении вручную выбранная другая тема останется активной.
 
-First community preview for OpenWrt 25.12.x. Start with the theme-only installer. Device reports are welcome in English or Russian. Use the release ZIP, not the automatic source archive. Check the README and run check before install. No firmware flashing.
+Сохраните резервную копию. Скачайте именно **Unified-UI-0.9.4-beta.2.zip**, сверьте SHA256SUMS и распакуйте в новую папку. Выйдите из SSH через `exit`. На компьютере выполните `check`, проверьте `Rollback target` и продолжайте с `install` только после `Theme checks passed`. Проверки CSS сохранены. Для активной Beta 1 исходный вариант неизвестен. Чтобы вернуться к Dark или Light, выберите нужный вариант в LuCI перед установкой Beta 2. Иначе откат вернёт обычный Bootstrap.
 
-Первая открытая бета для OpenWrt 25.12.x. Скачайте Unified-UI-0.9.4-beta.1.zip, проверьте контрольную сумму и начните с check. Рекомендуем режим install. Универсальный установщик пока не подтверждён на физических устройствах. Отзывы принимаются на русском и английском языках.
+**EN** Keep Bootstrap, Bootstrap Dark or Bootstrap Light selected. The installer remembers it before activating Unified UI. Reinstalling while active preserves that choice. Rollback and removal respect a later manual switch to another theme.
+
+Back up your settings. Verify the release ZIP against SHA256SUMS and extract it into a fresh folder. Exit SSH and run `check` from your computer. Review `Rollback target` and only run `install` after `Theme checks passed`. CSS checks still apply. Active Beta 1 installations default to plain Bootstrap for rollback. To save Dark or Light instead, select it in LuCI before installing Beta 2.
+
+Automated tests use simulated routers. Hardware reports welcome. Это бета, проверки на реальных роутерах ещё нужны.

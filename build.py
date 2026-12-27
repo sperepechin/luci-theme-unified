@@ -2,7 +2,7 @@ from pathlib import Path as P
 import base64,hashlib,zipfile
 d=P('dist')
 digest=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
-z=d/'Unified-UI-0.9.4-beta.1.zip'
+z=d/'Unified-UI-0.9.4-beta.2.zip'
 with zipfile.ZipFile(z,'w',compression=zipfile.ZIP_DEFLATED) as a:
  for f in ['UI.cmd','ui.sh']:
   src=P('UI.cmd.in' if f=='UI.cmd' else f).read_text().replace('@HASH@',digest(d/'UI.tgz')).replace('@LOGIN@',base64.b64encode(P('login-tty.sh').read_bytes()).decode())
