@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+umask 077
+file=/etc/unified-agh.netrc
+[ -t 0 ] && [ ! -L "$file" ] || exit 1
+tmp=$(mktemp /etc/.unified-agh.XXXXXX)
+trap 'rm -f "$tmp"' EXIT
+trap 'exit 1' INT TERM HUP
+printf 'Local AdGuard Home login: ';read -r user
+printf 'Password: ';IFS= read -rs pass;echo
+case "$user:$pass" in *[[:space:]]*|:*|*:|*'"'*|*'\'*) echo 'Unsupported character or empty value';exit 1;;esac
+printf 'machine 127.0.0.1 login %s password %s\n' "$user" "$pass" >"$tmp"
+unset pass
+curl -q --noproxy '*' -fs --max-time 3 --netrc-file "$tmp" http://127.0.0.1:3000/control/status | jq -e 'has("running")' >/dev/null || { echo 'API unavailable or access denied. Previous file unchanged.';exit 1; }
+chmod 600 "$tmp"
+mv "$tmp" "$file"
+echo 'Local API verified.'

@@ -1,0 +1,8 @@
+#!/bin/sh
+if [ "$1" = -t ];then shift 2;fi
+if [ "$1" = -q ];then shift;fi
+case $1 in
+get) cat "$2" 2>/dev/null;;
+set) echo "${2#*=}" >"${2%%=*}";;
+delete) rm "$2";;
+esac

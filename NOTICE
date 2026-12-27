@@ -1,0 +1,12 @@
+Unified UI 0.9.4-beta.1
+Theme sources and helper scripts are licensed under Apache-2.0.
+The local Inter webfonts are distributed under SIL OFL 1.1. See OFL.txt.
+OpenWrt LuCI, Bootstrap, language packages and repository metadata retain their upstream notices.
+Sources and release artifacts are available from https://github.com/openwrt/luci and https://downloads.openwrt.org/releases/25.12.6/
+Optional lab components retain their own licenses. Sources and release materials:
+https://github.com/AdguardTeam/AdGuardHome/tree/v1.0.2
+https://github.com/itdoginfo/podkop/tree/0.7.24
+https://github.com/SagerNet/sing-box/tree/v1.13.21
+https://github.com/openwrt/openwrt/tree/v25.12.6
+https://github.com/openwrt/packages
+The Unified UI adapter is independent of these upstream projects.

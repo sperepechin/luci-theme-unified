@@ -1,0 +1,1 @@
+{"unified-agh": {"description": "Read local AdGuard statistics and 40 DNS requests", "read": {"ubus": {"unified.agh": ["snapshot"]}}}, "unified-tunnel": {"description": "Read local sing-box counters and connection summaries", "read": {"ubus": {"unified.tunnel": ["snapshot"]}}, "write": {"ubus": {"unified.tunnel": ["probe"]}}}}

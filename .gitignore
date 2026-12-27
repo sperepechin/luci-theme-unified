@@ -1,0 +1,5 @@
+dist/
+*.sha
+*.netrc
+.env
+__pycache__/

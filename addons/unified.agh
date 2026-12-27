@@ -1,0 +1,33 @@
+#!/bin/sh
+# Read-only local adapter. No arguments from the browser enter file names or URLs.
+set -eu
+case "$1" in
+ list) echo '{"snapshot":{}}';exit 0;;
+ call) [ "${2:-}" = snapshot ] || exit 1;;
+ *) exit 1;;
+esac
+umask 077
+offline(){ echo '{"available":false}'; exit 0; }
+[ ! -L /etc/unified-agh.netrc ] && [ -f /etc/unified-agh.netrc ] || offline
+ls -ln /etc/unified-agh.netrc | awk '$1=="-rw-------" && $3=="0" {ok=1} END{exit !ok}' || offline
+tmp=$(mktemp -d /tmp/unified-query.XXXXXX) || offline
+trap 'rm -rf "$tmp"' EXIT
+get(){
+ curl -q --noproxy '*' --netrc-file /etc/unified-agh.netrc --connect-timeout 1 --max-time 1 --max-filesize 524288 -fs "http://127.0.0.1:3000/control/$1" >"$tmp/$2"
+}
+get status status || offline
+get stats stats || echo null >"$tmp/stats"
+get 'querylog?limit=40' log || echo null >"$tmp/log"
+get stats/config config || echo null >"$tmp/config"
+pod=false
+if [ -x /usr/bin/podkop ] && pidof sing-box >/dev/null && nft list table inet PodkopTable >/dev/null 2>&1;then pod=true;fi
+jq -cn --argjson pod "$pod" --slurpfile a "$tmp/status" --slurpfile b "$tmp/stats" --slurpfile log "$tmp/log" --slurpfile c "$tmp/config" '
+ $a[0] as $s|$b[0] as $v|{
+  available:($s.running==true), version:$s.version, protection:$s.protection_enabled,podkop:$pod,
+  interval:$c[0].interval,queries:$v.num_dns_queries,blocked:$v.num_blocked_filtering,
+  average:$v.avg_processing_time,
+  items:($log[0].data|if type=="array" then .[:40]|map({
+    name:(.question.name // .question.host // "")[:255],kind:.question.type,
+    client:.client,reason:.reason,status:.status,time:.time,ms:.elapsedMs
+  }) else null end)
+ }' 2>/dev/null || offline

@@ -1,0 +1,21 @@
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+set "op="
+for %%G in (check install full rollback enable remove agh) do if "%~1"=="%%G" set "op=%%G"
+if not defined op goto usage
+set "vm=%~2"
+if not defined vm goto usage
+powershell.exe -NoProfile -NonInteractive -Command "$v=$env:vm; if($v -cnotmatch '^[0-9]{1,3}(\.[0-9]{1,3}){3}$'){exit 1}; foreach($a in $v.Split('.')){if([int]$a -gt 255 -or $a -match '^0[0-9]'){exit 1}}" || goto usage
+if "%op%"=="agh" goto agh
+if not exist "%~dp0UI.tgz" goto missing
+ssh.exe -T "root@%vm%" "set -eu; umask 077; d=$(mktemp -d /tmp/unified.XXXXXX); trap 'cd /; rm -rf -- $d' EXIT; cd $d; cat > ui.tgz; echo '@HASH@  ui.tgz' | sha256sum -c -; tar -xzf ui.tgz; sh setup.sh %op%" < "%~dp0UI.tgz"
+exit /b %errorlevel%
+:agh
+ssh.exe -t "root@%vm%" "command -v jq >/dev/null && echo @LOGIN@ | jq -Rr @base64d | sh"
+exit /b %errorlevel%
+:missing
+echo STOP: extract the complete ZIP first.
+exit /b 3
+:usage
+echo Usage: UI.cmd check^|install^|full^|enable^|rollback^|remove^|agh Router_IPv4
+exit /b 2

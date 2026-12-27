@@ -1,0 +1,24 @@
+name: First public beta
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/preview.yml']
+permissions:
+  contents: write
+jobs:
+  preview:
+    if: github.repository == 'sperepechin/luci-theme-unified' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash build.sh
+      - name: Publish verified beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS
+          gh release create v0.9.4-beta.1 Unified-UI-0.9.4-beta.1.zip SHA256SUMS --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Unified UI 0.9.4 Beta 1" --notes-file ../RELEASE.md
