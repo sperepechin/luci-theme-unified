@@ -110,8 +110,47 @@
   previous={time:now,a,b};draw();
  }
  let lastPorts=new Map();
- function renderPorts(ds){
-  const eth=Array.isArray(ds)?ds.filter(d=>d.getType()==='ethernet').sort((a,b)=>a.getName().localeCompare(b.getName(),'en',{numeric:true})):[];
+ // Use the physical port inventory from LuCI's Port status, once per page.
+ async function portNames(rpc){
+  const names=new Set();
+  const add=n=>{if(typeof n==='string'&&n)names.add(n);};
+  try{
+   const ports=await rpc.declare({object:'luci',method:'getBuiltinEthernetPorts',expect:{result:[]}})();
+   if(Array.isArray(ports))ports.forEach(p=>add(p?.device));
+  }catch{}
+  if(!names.size)try{
+   const fs=await Lc.require('fs');
+   const board=JSON.parse(await fs.read('/etc/board.json'));
+   for(const role of ['lan','wan']){
+    const entry=board.network?.[role];
+    if(Array.isArray(entry?.ports))entry.ports.forEach(add);
+    else add(entry?.device);
+   }
+  }catch{}
+  return [...names];
+ }
+ function physicalPorts(ds,names,net){
+  const devices=new Map();
+  for(const d of Array.isArray(ds)?ds:[]){
+   const name=d?.getName?.();
+   if(name)devices.set(name,d);
+  }
+  const result=[];
+  if(names.length){
+   for(const name of names){
+    try{
+     const dev=devices.get(name)??net.instantiateDevice?.(name);
+     if(dev)result.push(dev);
+    }catch{}
+   }
+  }
+  if(!result.length)for(const d of devices.values()){
+   if(['ethernet','switch'].includes(d.getType()))result.push(d);
+  }
+  return result.sort((a,b)=>a.getName().localeCompare(b.getName(),'en',{numeric:true}));
+ }
+ function renderPorts(ds,names,net){
+  const eth=physicalPorts(ds,names,net);
   const next=new Map(),now=Date.now(),cards=[],leds=[];
   const pitch=Math.min(11,110/Math.max(1,eth.length-1));
   eth.forEach((d,i)=>{
@@ -142,7 +181,7 @@
  async function start(){
   const [rpc,net,poll]=await Promise.all([Lc.require('rpc'),Lc.require('network'),Lc.require('poll')]);
   const board=rpc.declare({object:'system',method:'board'}),info=rpc.declare({object:'system',method:'info'}),leases=rpc.declare({object:'luci-rpc',method:'getDHCPLeases'});
-  const bd=await safe(board());
+  const [bd,inventory]=await Promise.all([safe(board()),portNames(rpc)]);
   const stats=rpc.declare({object:'luci',method:'getRealtimeStats',params:['mode','device'],expect:{result:[]}});
   // Seed the graph only with continuous, recent measurements from the selected device.
   async function seed(dev,first){
@@ -177,7 +216,7 @@
      sample(dev);if(fresh&&dev)seed(dev,previous).catch(()=>{});
     }else{set(ipV,'—');set(wanV,'—');set(gwV,'—');resetTraffic();}
     if(ls&&(Array.isArray(ls.dhcp_leases)||Array.isArray(ls.dhcp6_leases))){const n=(ls.dhcp_leases||[]).filter(l=>l.expires===false||l.expires>0).length,m=(ls.dhcp6_leases||[]).filter(l=>l.expires===false||l.expires>0).length;set(leaseValue,n+m);set(v4V,n);set(v6V,m);ring.style.setProperty('--arc',n+m?Math.round(n/(n+m)*100)+'%':'0%');ring.classList.toggle('has-leases',n+m>0);}else{set(leaseValue,'—');set(v4V,'—');set(v6V,'—');ring.classList.remove('has-leases');}
-    renderPorts(ds);
+    renderPorts(ds,inventory,net);
     set(radioLine.lastChild,Array.isArray(radios)?(radios.length?radios.filter(r=>r.isUp()).length+' / '+radios.length:t('No radios','Нет радиомодулей')):'—');
     set(stamp,s?t('Updated ','Обновлено ')+new Date().toLocaleTimeString(ru?'ru-RU':undefined):t('System data unavailable','Данные недоступны'));
    }catch(e){set(stamp,t('Update failed; see full status','Ошибка обновления; см. подробности'));}finally{busy=false;}

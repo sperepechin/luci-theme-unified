@@ -20,6 +20,7 @@ Use a clean Bootstrap installation on OpenWrt 25.12.x with LuCI ucode templates,
 
 | Evidence | Scope |
 | --- | --- |
+| Cudy WR3000U v1 | Beta 1 dashboard loaded on 25.12.7 but missed DSA ports. Beta 2 detection tested with simulated data only. |
 | Cudy TR3000 256 MB v1 | Earlier model-specific builds used on hardware. Universal beta needs confirmation. |
 | x86/64 | LuCI lab resources and earlier development tests. |
 | Other boards including WR3000S v1, GL-MT6000 and OpenWrt One | Candidates only. No physical beta certification. |

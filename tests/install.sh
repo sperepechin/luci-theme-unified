@@ -53,10 +53,16 @@ done
 run install
 echo 094b1 >"$state/owner"
 rm "$state/previous"
+if [ -n "${BETA1_DIR:-}" ]; then
+ cp "$BETA1_DIR/web/overview.js" "$d/www/luci-static/dark-ui/overview.js"
+ cp "$BETA1_DIR/templates/header.ut" "$d/usr/share/ucode/luci/template/themes/dark-ui/header.ut"
+fi
 run check
 test "$(cat "$state/owner")" = 094b1
 run install
 test "$(cat "$state/previous")" = /luci-static/bootstrap
+cmp web/overview.js "$d/www/luci-static/dark-ui/overview.js"
+cmp templates/header.ut "$d/usr/share/ucode/luci/template/themes/dark-ui/header.ut"
 run rollback
 echo /luci-static/bootstrap-dark >"$theme"
 run enable

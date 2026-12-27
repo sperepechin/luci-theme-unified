@@ -47,11 +47,11 @@ mkdir stage
 [ -z "$(uci changes luci)" ] || fail 'Save or revert pending LuCI changes first'
 cur=$(uci get luci.main.mediaurlbase)
 entry=$(uci -q get "$key" || :)
-own=0;full=0
+own=0;full=0;legacy=0
 if [ -f "$b/owner" ];then
  [ "$entry" = "$m" ] || fail ownership
  case "$(cat "$b/owner")" in
-  094b1) echo 'Beta 1 installation: original variant unknown. Defaulting to Bootstrap.';;
+  094b1) legacy=1;echo 'Beta 1 detected. Check the rollback target before upgrading.';;
   094b2)
    [ ! -L "$b/previous" ] && [ -f "$b/previous" ] || fail 'Missing saved theme'
    restore=$(cat "$b/previous")
@@ -73,7 +73,16 @@ same(){ [ -f "$1" ] && [ -f "$2" ] && [ "$(sha256sum <"$1")" = "$(sha256sum <"$2
 verify(){ (cd "$1" && sha256sum -c "$data/$2.sha" >/dev/null); }
 verify web web;verify templates templates;verify addons extras
 if [ "$own" = 1 ];then
- verify "$w" web && verify "$t" templates || fail 'Theme files changed'
+ # A partially completed upgrade can be resumed. Only known release hashes pass.
+ verify_installed(){
+  dir=$1; manifest=$2; file=$3; old=$4
+  if verify "$dir" "$manifest" 2>/dev/null;then return 0;fi
+  [ "$legacy" = 1 ] || return 1
+  awk -v file="$file" -v hash="$old" '$2==file {print hash "  " file;next} {print}' "$data/$manifest.sha" >"$data/old.sha"
+  verify "$dir" old
+ }
+ verify_installed "$w" web overview.js 561fe49b1e90024be88179089b0133129e889c33932e6a1e52f57fa0f0028d16 || fail 'Theme files changed'
+ verify_installed "$t" templates header.ut aeadb4d95c65ae9d561838bbc221c420c57f080ff416683af873bf8575d7296f || fail 'Theme templates changed'
  for f in web/* templates/*;do case "$f" in web/*) dest=$w;; *) dest=$t;;esac;[ ! -L "$dest/${f##*/}" ] || fail symlink;done
  if [ "$full" = 1 ];then
   for pair in $pairs;do dst=$root${pair#*:};[ ! -L "$dst" ] && same "addons/${pair%%:*}" "$dst" || fail "Changed $dst";done
@@ -126,6 +135,18 @@ if [ "$own" = 0 ];then
  dirty=1
  mkdir "$w" "$t";cp web/* "$w/";cp templates/* "$t/"
  chmod 755 "$w" "$t";chmod 644 "$w"/* "$t"/*
+ verify "$w" web;verify "$t" templates
+fi
+if [ "$legacy" = 1 ];then
+ replace_asset(){
+  if same "$1" "$2";then return;fi
+  staged=$(mktemp "$2.XXXXXX")
+  if ! (cp "$1" "$staged" && chmod 644 "$staged" && same "$1" "$staged" && mv -f "$staged" "$2");then
+   rm -f "$staged";fail 'Asset upgrade failed. Retry install.'
+  fi
+ }
+ replace_asset web/overview.js "$w/overview.js"
+ replace_asset templates/header.ut "$t/header.ut"
  verify "$w" web;verify "$t" templates
 fi
 # Keep the original variant on reinstall. Capture a new choice after rollback.

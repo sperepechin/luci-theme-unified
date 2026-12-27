@@ -37,7 +37,7 @@
 			<script defer src="{{ media }}/studio.js?v=0.9.4-beta.1"></script>
             <script defer src="{{ media }}/timeline.js?v=0.9.4-beta.1"></script>
             <script defer src="{{ media }}/nav.js?v=0.9.4-beta.1"></script>
-            <script defer src="{{ media }}/overview.js?v=0.9.4-beta.1"></script>
+            <script defer src="{{ media }}/overview.js?v=0.9.4-beta.2"></script>
             <script defer src="{{ media }}/graphs.js?v=0.9.4-beta.1"></script>
             <script defer src="{{ media }}/podkop.js?v=0.9.4-beta.1"></script>
 		{% endif %}
