@@ -84,7 +84,7 @@ fi
 . "$root/etc/openwrt_release"
 echo "OpenWrt $DISTRIB_RELEASE / $DISTRIB_TARGET / current theme $cur"
 case "$DISTRIB_RELEASE" in 25.12.*) ;; *) fail 'requires OpenWrt 25.12.x';;esac
-case "$cur" in "$base"|"$m") ;; *) fail 'Select Bootstrap first';;esac
+case "$cur" in "$base"|"$m") ;; *) fail 'Select Bootstrap first. LuCI > System > System > Language and Style > Design > Bootstrap (not Dark or Light). Save & Apply, then run check again on your computer.';;esac
 [ "$own" = 1 ] || [ "$cur" = "$base" ] || fail unmanaged
 for path in usr/share/ucode/luci/template/themes/bootstrap/header.ut usr/share/ucode/luci/template/themes/bootstrap/footer.ut usr/share/ucode/luci/template/themes/bootstrap/sysauth.ut www/luci-static/bootstrap/mobile.css www/luci-static/resources/menu-bootstrap.js www/luci-static/resources/cbi.js www/luci-static/resources/luci.js;do [ -s "$root/$path" ] || fail "$path";done
 css=$(sha256sum "$root/www/luci-static/bootstrap/cascade.css")

@@ -28,19 +28,44 @@ Use a clean Bootstrap installation on OpenWrt 25.12.x with LuCI ucode templates,
 
 ## Quick start
 
-Download **Unified-UI-0.9.4-beta.1.zip** from Releases, compare its SHA-256 with SHA256SUMS, and extract it. Back up LuCI configuration, resolve pending changes, select Bootstrap and use your own router address. Do not mix with older TR.cmd or Universal Test 1 installations. Use their original removal tools first.
+**The first install requires plain Bootstrap.** Bootstrap Dark, Bootstrap Light and third-party themes are rejected. You can choose a light or dark palette in Unified UI afterwards.
 
-Windows PowerShell with OpenSSH
+1. Back up your settings, apply or revert pending changes and note your previous theme. Remove older TR.cmd or Universal Test 1 installations with their original tools first.
+2. In LuCI open **System → System → Language and Style → Design**. Select **Bootstrap** and click **Save & Apply**. Skip this if already selected. Stop if Bootstrap is missing.
+3. Optionally run `uci get luci.main.mediaurlbase` over SSH on the router. The expected output is `/luci-static/bootstrap`. Do not run that path as a command. At a `root@…:~#` prompt, type `exit` to return to your computer. Keep SSH available for recovery.
+4. On your computer download [Unified-UI-0.9.4-beta.1.zip and SHA256SUMS](https://github.com/sperepechin/luci-theme-unified/releases/tag/v0.9.4-beta.1), verify SHA-256 and extract the entire ZIP. Open a terminal in the folder containing `UI.cmd` and `UI.tgz`. Install the OpenSSH client if needed. Substitute your router’s IPv4 address below.
+
+### Check from your computer
+
+Run the command for your OS. Enter the router’s root password if prompted. Password input is hidden.
+
+Windows PowerShell
 
 ```powershell
 .\UI.cmd check 192.168.1.1
-.\UI.cmd install 192.168.1.1
 ```
 
-Linux or macOS with OpenSSH
+Linux / macOS
 
 ```sh
 sh ui.sh check 192.168.1.1
+```
+
+**Only continue after `Theme checks passed`.** For `STOP: Select Bootstrap first`, repeat step 2 and run the check again. Stop on `Untested Bootstrap CSS` or any other error. Never bypass checks. The `Optional modules need` message applies only to `full`.
+
+### Install the theme from your computer
+
+The `install` command leaves Podkop, DNS and firewall settings alone. The `rollback` command restores plain Bootstrap. If you previously used Dark or Light, reselect it manually in LuCI after rollback.
+
+Windows PowerShell
+
+```powershell
+.\UI.cmd install 192.168.1.1
+```
+
+Linux / macOS
+
+```sh
 sh ui.sh install 192.168.1.1
 ```
 

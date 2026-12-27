@@ -22,6 +22,13 @@ run(){
 }
 for arch in x86/64 ath79/generic mediatek/filogic;do
  printf 'DISTRIB_RELEASE=25.12.6\nDISTRIB_TARGET=%s\n' "$arch" >"$d/etc/openwrt_release"
+ for variant in bootstrap-dark bootstrap-light custom; do
+  echo "/luci-static/$variant" >"$d/luci.main.mediaurlbase"
+  if output=$(run check 2>&1); then exit 3; fi
+  grep -Fq 'Select Bootstrap first' <<<"$output"
+  test "$(cat "$d/luci.main.mediaurlbase")" = "/luci-static/$variant"
+ done
+ echo /luci-static/bootstrap >"$d/luci.main.mediaurlbase"
  run check;run install;run install;run rollback;run enable
  test ! -f "$d/usr/libexec/rpcd/unified.tunnel"
  run full;run check
