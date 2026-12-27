@@ -10,9 +10,9 @@
 
 | Dark | Light |
 | --- | --- |
-| ![Diagnostics in dark mode](docs/dark.png) | ![Diagnostics in light mode](docs/light.png) |
+| ![Network overview in dark mode](docs/dark.png) | ![Network overview in light mode](docs/light.png) |
 
-Screenshots use lab data. This package contains no firmware image. Never upload it to Sysupgrade.
+Network overview with simulated traffic and device data. Select either screenshot to enlarge it. This package contains no firmware image. Never upload it to Sysupgrade.
 
 ## Compatibility
 
