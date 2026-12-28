@@ -118,13 +118,15 @@
    const ports=await rpc.declare({object:'luci',method:'getBuiltinEthernetPorts',expect:{result:[]}})();
    if(Array.isArray(ports))ports.forEach(p=>add(p?.device));
   }catch{}
-  if(!names.size)try{
+  const hasRPC=names.size>0;
+  try{
    const fs=await Lc.require('fs');
    const board=JSON.parse(await fs.read('/etc/board.json'));
    for(const role of ['lan','wan']){
     const entry=board.network?.[role];
     if(Array.isArray(entry?.ports))entry.ports.forEach(add);
-    else add(entry?.device);
+    // With an RPC inventory, avoid adding legacy VLAN/bridge aliases as physical ports.
+    else if(!hasRPC||/^(?:eth|lan|wan)[0-9]*$/i.test(entry?.device??''))add(entry?.device);
    }
   }catch{}
   return [...names];

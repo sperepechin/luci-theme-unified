@@ -15,6 +15,10 @@ async function test(ports,board,want){
 (async()=>{
  await test([...all,'wan'].map(device=>({device})),{},all);
  await test([],{network:{lan:{ports:lan},wan:{device:'wan'}}},all);
+ await test([{device:'wan'}],{network:{lan:{ports:lan},wan:{device:'wan'}}},all);
+ await test([{device:'lan1'}],{network:{lan:{ports:lan},wan:{device:'wan'}}},all);
+ await test([{device:'eth0'}],{network:{lan:{device:'eth0.1'},wan:{device:'eth0.2'}}},['eth0']);
+ await test([{device:'wan'}],{network:{lan:{ports:['lan1','lan1','lan2']},wan:{device:'wan'}}},['lan1','lan2','wan']);
  await test(null,{},['eth0','lan1','lan3','wan']);
  console.log('Port inventory PASS');
 })().catch(err=>{console.error(err);process.exitCode=1;});

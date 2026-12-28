@@ -14,35 +14,5 @@
         "unified-agh"
       ]
     }
-  },
-  "admin/unified_agh": {
-    "action": {
-      "type": "function",
-      "module": "luci.controller.unified_agh",
-      "function": "serve"
-    },
-    "depends": {
-      "fs": {
-        "/etc/init.d/adguardhome": "executable"
-      },
-      "acl": [
-        "unified-agh"
-      ]
-    }
-  },
-  "admin/unified_agh/*": {
-    "action": {
-      "type": "function",
-      "module": "luci.controller.unified_agh",
-      "function": "serve"
-    },
-    "depends": {
-      "fs": {
-        "/etc/init.d/adguardhome": "executable"
-      },
-      "acl": [
-        "unified-agh"
-      ]
-    }
   }
 }

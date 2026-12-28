@@ -1,24 +1,39 @@
-name: First public beta
+name: Publish verified release
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths: ['.github/workflows/preview.yml']
+    tags: ['v*-beta.*']
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 jobs:
   preview:
-    if: github.repository == 'sperepechin/luci-theme-unified' && github.ref == 'refs/heads/main'
+    if: github.repository == 'sperepechin/luci-theme-unified' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - run: bash build.sh
-      - name: Publish verified beta
+          fetch-depth: 0
+      - name: Validate release version
+        run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+      - name: Build and verify
+        run: |
+          mkdir -p /tmp/beta1 /tmp/beta2
+          git archive v0.9.4-beta.1 | tar -xf - -C /tmp/beta1
+          git archive v0.9.4-beta.2 | tar -xf - -C /tmp/beta2
+          BETA1_DIR=/tmp/beta1 BETA2_DIR=/tmp/beta2 bash build.sh
+          cp dist/SHA256SUMS /tmp/first-sums
+          bash build.sh
+          cmp /tmp/first-sums dist/SHA256SUMS
+          (cd dist && sha256sum -c SHA256SUMS)
+          cmp RELEASE-SHA256SUMS dist/SHA256SUMS
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-path: dist/Unified-UI-*.zip
+      - name: Publish prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd dist
-          sha256sum -c SHA256SUMS
-          gh release create v0.9.4-beta.1 Unified-UI-0.9.4-beta.1.zip SHA256SUMS --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Unified UI 0.9.4 Beta 1" --notes-file ../RELEASE.md
+          version=$(cat VERSION)
+          gh release create "$GITHUB_REF_NAME" "dist/Unified-UI-$version.zip" dist/SHA256SUMS --verify-tag --repo "$GITHUB_REPOSITORY" --prerelease --title "Unified UI $version" --notes-file RELEASE.md

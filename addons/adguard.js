@@ -37,10 +37,7 @@ return view.extend({
   const head=E8('div','ag-head',E8('h2','','AdGuard Home'),E8('div','ag-stamp',stamp,pause));
   const stats=E8('div','ag-stats'),services=E8('div','ag-services');
   const card=(title,node)=>E8('section','du-box ag-card',E8('h3','',title),node);
-  const launch=E8('a','cbi-button cbi-button-apply ag-launch',t('Open native interface','Открыть родную панель'),icon('chev',16));
-  launch.href=L.url('admin','unified_agh','index.html');
-  launch.target='_blank';launch.rel='noopener noreferrer';
-  head.lastChild.append(launch);
+  head.lastChild.append(E8('span','wg-muted',t('Manage AdGuard on its own configured address (separate origin).','Управляйте AdGuard по его отдельному настроенному адресу.')));
   const recent=E8('div','ag-records'),counter=E8('span','wg-muted'),sequence=E8('div','ag-sequence');
   const search=E8('input','du-search');search.type='search';search.placeholder=t('Domain or client','Домен или клиент');search.setAttribute('aria-label',search.placeholder);
   const mode=E8('select','ag-filter');mode.setAttribute('aria-label',t('Decision','Решение'));

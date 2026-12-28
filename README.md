@@ -6,7 +6,7 @@
 
 [Releases](https://github.com/sperepechin/luci-theme-unified/releases) · [Holiday announcement](docs/holiday.md) · [Report a device](https://github.com/sperepechin/luci-theme-unified/issues/new?template=device.md)
 
-**0.9.4-beta.2 · Public beta 2** — A LuCI theme for existing OpenWrt installations. Choose a light or dark palette, adjust card and background colors, arrange dashboard sections and inspect traffic, Ethernet links and diagnostics. Fonts and icons are bundled locally. No account or cloud service is required for the theme.
+**0.9.4-beta.3 · Beta 3 candidate** — A LuCI theme for existing OpenWrt installations. Choose a light or dark palette, adjust card and background colors, arrange dashboard sections and inspect traffic, Ethernet links and diagnostics. Fonts and icons are bundled locally. No account or cloud service is required for the theme.
 
 | Dark | Light |
 | --- | --- |
@@ -32,9 +32,9 @@ Use a clean Bootstrap installation on OpenWrt 25.12.x with LuCI ucode templates,
 **Bootstrap, Bootstrap Dark and Bootstrap Light are supported.** The installer activates Unified UI directly. It stops on third-party themes.
 
 1. Back up your settings, apply or revert pending changes and note your previous theme. Remove older TR.cmd or Universal Test 1 installations with their original tools first.
-2. Keep the desired Bootstrap variant selected under LuCI → System → System → Language and Style → Design. For an unmodified Beta 1 installation, use the new Beta 2 folder for all commands. Active Beta 1 defaults to plain Bootstrap on rollback. To save Dark or Light instead, select and apply it in LuCI **before** installing Beta 2.
+2. Keep the desired Bootstrap variant selected under LuCI → System → System → Language and Style → Design. For an unmodified Beta 1 installation, use the new Beta 3 folder for all commands. Active Beta 1 defaults to plain Bootstrap on rollback. To save Dark or Light instead, select and apply it in LuCI **before** installing Beta 2.
 3. Optionally run `uci get luci.main.mediaurlbase` over SSH. The returned path is output, not a command. Type `exit` to return to your computer. Keep SSH available for recovery.
-4. On your computer download [Unified-UI-0.9.4-beta.2.zip and SHA256SUMS](https://github.com/sperepechin/luci-theme-unified/releases/tag/v0.9.4-beta.2), verify SHA-256 and extract the entire ZIP. Open a terminal in the folder containing `UI.cmd` and `UI.tgz`. Install the OpenSSH client if needed. Substitute your router’s IPv4 address below.
+4. On your computer download [Unified-UI-0.9.4-beta.3.zip and SHA256SUMS](https://github.com/sperepechin/luci-theme-unified/releases/tag/v0.9.4-beta.3), verify SHA-256 and extract the entire ZIP. Open a terminal in the folder containing `UI.cmd` and `UI.tgz`. Install the OpenSSH client if needed. Substitute your router’s IPv4 address below.
 
 ### Check from your computer
 
@@ -80,8 +80,9 @@ Stop on any error. Refresh the browser after installation. Replace install with 
 | rollback | Restore the saved Bootstrap variant. Optional adapters remain installed. |
 | enable | Reactivate the installed theme. |
 | remove | Remove managed files, retaining the backup and any AdGuard credentials. |
+| recover | Recover an interrupted lifecycle operation; see RECOVERY.md. |
 
-Full mode requires curl, jq, ip, jsonfilter, ucode and rpcd. It does not install external services or change DNS, firewall or VPN settings. The optional sing-box integration uses a local IPv4 controller on 9090. The optional AdGuard proxy requires a configured authenticated HTTP panel at 127.0.0.1:3000. Read SECURITY.md before enabling either. To configure statistics run /usr/libexec/unified-agh-login in an interactive SSH session. Do not share passwords.
+Full mode requires curl, jq, ip, jsonfilter and rpcd. It does not install external services or change DNS, firewall or VPN settings. The optional sing-box integration uses a local IPv4 controller on 9090. The read-only AdGuard statistics adapter requires an authenticated local API at 127.0.0.1:3000. The native management panel must use its own configured address. Read SECURITY.md before enabling either. To configure statistics run /usr/libexec/unified-agh-login in an interactive SSH session. Do not share passwords.
 
 ## Build and verification
 
@@ -94,3 +95,7 @@ Run `bash build.sh` from the repository root on Linux with Python 3, Node.js, Ba
 Unified UI is free and open source for everyone. All features and updates are free. If you’d like to buy me a coffee, contributions are entirely optional and help cover development tools. Testing on another router, reporting a bug or improving a translation helps just as much.
 
 [☕ Buy me a coffee on Boosty](https://boosty.to/cka3o4huk.us)
+
+## Beta 3 migration and recovery
+
+Verified Beta 1/2 installations can upgrade with `check` then `install`. The previous Bootstrap choice is preserved for Beta 2; active Beta 1 still defaults to plain Bootstrap. The same-origin AdGuard proxy is removed on upgrade, including from a verified full installation; read-only statistics remain. Use the separately configured AdGuard address. If an install stops, use the [recovery guide](RECOVERY.md). Hardware and native Windows acceptance are still pending.

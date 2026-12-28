@@ -1,8 +1,21 @@
 #!/bin/sh
-if [ "$1" = -t ];then shift 2;fi
+# A small transactional model: staging is isolated until commit. This is not real UCI.
+if [ "$1" = -t ];then stage=$2;shift 2;else stage=;fi
 if [ "$1" = -q ];then shift;fi
 case $1 in
-get) cat "$2" 2>/dev/null;;
-set) echo "${2#*=}" >"${2%%=*}";;
-delete) rm "$2";;
+get)
+ if [ -n "$stage" ] && [ -f "$stage/$2.deleted" ];then exit 1;fi
+ if [ -n "$stage" ] && [ -f "$stage/$2" ];then cat "$stage/$2";else cat "$2" 2>/dev/null;fi;;
+set) [ -n "$stage" ];printf '%s\n' "${2#*=}" >"$stage/${2%%=*}";rm -f "$stage/${2%%=*}.deleted";;
+delete) [ -n "$stage" ];rm -f "$stage/$2";touch "$stage/$2.deleted";;
+commit)
+ [ "${FAKE_UCI_COMMIT_FAIL:-0}" != 1 ] || exit 9
+ [ -n "$stage" ]
+ for f in "$stage"/luci.*;do
+  [ -f "$f" ] || continue
+  case "$f" in *.deleted) name=${f##*/};rm -f "${name%.deleted}";;*) cp "$f" "${f##*/}";;esac
+  rm "$f"
+ done;;
+changes) :;;
+*) exit 1;;
 esac

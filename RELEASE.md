@@ -1,17 +1,25 @@
-## Unified UI 0.9.4 Beta 2 · OpenWrt 25.12.x
+## Unified UI 0.9.4 Beta 3 · OpenWrt 25.12.x
 
-[Русская инструкция](https://github.com/sperepechin/luci-theme-unified/blob/v0.9.4-beta.2/README.ru.md#установка) · [English guide](https://github.com/sperepechin/luci-theme-unified/blob/v0.9.4-beta.2/README.md#quick-start)
+[Русская инструкция](https://github.com/sperepechin/luci-theme-unified/blob/v0.9.4-beta.3/README.ru.md#установка) · [English guide](https://github.com/sperepechin/luci-theme-unified/blob/v0.9.4-beta.3/README.md#quick-start) · [Recovery](https://github.com/sperepechin/luci-theme-unified/blob/v0.9.4-beta.3/RECOVERY.md)
 
-**Ethernet / Порты** · Добавлено определение DSA-портов через LuCI с резервным чтением board.json. Проверено на модели данных WR3000U, требуется проверка на устройстве. После обновления нажмите Ctrl+F5.
+### Что нового
+- Улучшено определение физических LAN/WAN-портов: неполные данные DSA дополняются сведениями из board.json, дубликаты отбрасываются.
+- Добавлена команда `recover` для безопасного восстановления после прерванной установки или удаления. Резервные копии сохраняются.
+- Поддержано обновление неизменённых Beta 1/2 с проверкой файлов; при удалении восстанавливается сохранённый вариант Bootstrap, пока Unified UI активна.
+- Убран прокси управления AdGuard Home через LuCI. Статистика остаётся доступной в режиме только чтения; для управления используйте отдельный настроенный адрес AdGuard.
+- Сборка ZIP воспроизводима в локальном окружении; workflow проверяет контрольную сумму перед публикацией.
 
-LuCI port discovery now includes DSA ports and a board.json fallback. Simulated WR3000U tests passed. Hardware confirmation is pending. Hard-refresh after installation.
+### Установка и русский язык
+1. Сохраните резервную копию настроек. Нужны OpenWrt 25.12.x, штатная Bootstrap, Bootstrap Dark или Bootstrap Light, root SSH и не менее 2 МиБ свободного места. Проверяется также совместимость CSS.
+2. Скачайте именно `Unified-UI-0.9.4-beta.3.zip`, сверив SHA-256 с `SHA256SUMS`, и распакуйте в новую папку. Автоматический архив исходников не является установщиком.
+3. На компьютере запустите `UI.cmd check IP` (Windows PowerShell: `./UI.cmd check IP`) или `sh ui.sh check IP` (Linux/macOS). Продолжайте с `install` только после **Theme checks passed** и проверки **Rollback target**. Обновите LuCI через Ctrl+F5.
+4. Русский язык штатного LuCI не устанавливается темой автоматически. Если его нет в списке, для OpenWrt 25.12.x с apk выполните на роутере `apk update` и `apk add luci-i18n-base-ru`, затем выберите русский в «Система → Система → Язык и стиль». Если пакет недоступен, проверьте репозитории своей версии OpenWrt; не обходите проверку подписи.
+5. Для возврата используйте `rollback`, для повторного включения — `enable`, для удаления — `remove`. Сохраняйте доступ SSH. При прерывании см. RECOVERY.md; не удаляйте lock вручную без диагностики.
 
-**RU** Оставьте Bootstrap, Bootstrap Dark или Bootstrap Light. Установщик запомнит активный вариант и включит Unified UI. Повторная установка поверх активной темы сохраняет исходный выбор. При откате или удалении вручную выбранная другая тема останется активной.
+**Статус:** предварительный выпуск для тестирования. Локальные регрессионные тесты и воспроизводимость пройдены; автором сообщён успешный сценарий чистой установки, удаления и возврата штатной светлой темы. Точная конфигурация этого стенда и хеш установленного пакета не зафиксированы. Проверки на разных физических роутерах, Windows и экспериментального режима `full` ещё не завершены. Начинайте с `install` на тестовом устройстве. Отчёты об устройствах приветствуются без паролей и сетевых конфигураций.
 
-Сохраните резервную копию. Скачайте именно **Unified-UI-0.9.4-beta.2.zip**, сверьте SHA256SUMS и распакуйте в новую папку. Выйдите из SSH через `exit`. На компьютере выполните `check`, проверьте `Rollback target` и продолжайте с `install` только после `Theme checks passed`. Проверки CSS сохранены. Для активной Beta 1 исходный вариант неизвестен. Чтобы вернуться к Dark или Light, выберите нужный вариант в LuCI перед установкой Beta 2. Иначе откат вернёт обычный Bootstrap.
-
-**EN** Keep Bootstrap, Bootstrap Dark or Bootstrap Light selected. The installer remembers it before activating Unified UI. Reinstalling while active preserves that choice. Rollback and removal respect a later manual switch to another theme.
-
-Back up your settings. Verify the release ZIP against SHA256SUMS and extract it into a fresh folder. Exit SSH and run `check` from your computer. Review `Rollback target` and only run `install` after `Theme checks passed`. CSS checks still apply. Active Beta 1 installations default to plain Bootstrap for rollback. To save Dark or Light instead, select it in LuCI before installing Beta 2.
-
-Automated tests use simulated routers. Hardware reports welcome. Это бета, проверки на реальных роутерах ещё нужны.
+### English
+- Improved partial DSA port inventory, interruption recovery, and hash-checked migration from unmodified Beta 1/2.
+- Removed same-origin AdGuard management proxy; read-only statistics remain. Use the separately configured AdGuard address.
+- Keep Bootstrap, Bootstrap Dark or Bootstrap Light selected. Back up settings, verify the release ZIP against SHA256SUMS, extract into a fresh folder and run `check` before `install`. Stop on any failed check. Russian LuCI localization is a separate package (luci-i18n-base-ru for matching OpenWrt repositories).
+- **Prerelease for testing.** Local regression tests and repeat packaging passed; the author reported a clean installation/removal returning to the stock light theme. Physical devices, native Windows and experimental full-mode acceptance remain incomplete.

@@ -1,8 +1,9 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 set "op="
-for %%G in (check install full rollback enable remove agh) do if "%~1"=="%%G" set "op=%%G"
+for %%G in (check install full rollback enable remove recover agh) do if "%~1"=="%%G" set "op=%%G"
 if not defined op goto usage
+where ssh.exe >nul 2>nul || (echo STOP: Windows OpenSSH Client is required. & exit /b 4)
 set "vm=%~2"
 if not defined vm goto usage
 powershell.exe -NoProfile -NonInteractive -Command "$v=$env:vm; if($v -cnotmatch '^[0-9]{1,3}(\.[0-9]{1,3}){3}$'){exit 1}; foreach($a in $v.Split('.')){if([int]$a -gt 255 -or $a -match '^0[0-9]'){exit 1}}" || goto usage
@@ -17,5 +18,5 @@ exit /b %errorlevel%
 echo STOP: extract the complete ZIP first.
 exit /b 3
 :usage
-echo Usage: UI.cmd check^|install^|full^|enable^|rollback^|remove^|agh Router_IPv4
+echo Usage: UI.cmd check^|install^|full^|enable^|rollback^|remove^|recover^|agh Router_IPv4
 exit /b 2
