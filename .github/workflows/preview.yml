@@ -2,13 +2,18 @@ name: Publish verified release
 on:
   push:
     tags: ['v*-beta.*']
+    branches: [main]
+    paths: ['RELEASE-REQUEST']
 permissions:
   contents: write
   id-token: write
   attestations: write
+concurrency:
+  group: unified-ui-publish
+  cancel-in-progress: false
 jobs:
   preview:
-    if: github.repository == 'sperepechin/luci-theme-unified' && github.ref_type == 'tag'
+    if: github.repository == 'sperepechin/luci-theme-unified' && (github.ref_type == 'tag' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -16,7 +21,15 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Validate release version
-        run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+        run: |
+          version=$(cat VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          else
+            test "$GITHUB_REF" = refs/heads/main
+            test "$(cat RELEASE-REQUEST)" = "v$version"
+          fi
       - name: Build and verify
         run: |
           mkdir -p /tmp/beta1 /tmp/beta2
@@ -31,9 +44,20 @@ jobs:
       - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
         with:
           subject-path: dist/Unified-UI-*.zip
+      - name: Create requested tag (explicit release request only)
+        if: github.ref_type != 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat VERSION)
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/v$version" -f "sha=$GITHUB_SHA"
       - name: Publish prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(cat VERSION)
-          gh release create "$GITHUB_REF_NAME" "dist/Unified-UI-$version.zip" dist/SHA256SUMS --verify-tag --repo "$GITHUB_REPOSITORY" --prerelease --title "Unified UI $version" --notes-file RELEASE.md
+          tag="v$version"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA" || {
+            test "$GITHUB_REF_TYPE" = tag && test "$(git rev-parse "$tag^{commit}")" = "$GITHUB_SHA"
+          }
+          gh release create "$tag" "dist/Unified-UI-$version.zip" dist/SHA256SUMS --verify-tag --repo "$GITHUB_REPOSITORY" --prerelease --title "Unified UI $version" --notes-file RELEASE.md
