@@ -4,15 +4,29 @@
 
 [Русский](README.ru.md) · [Device candidates](docs/profiles.csv) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
-[Releases](https://github.com/sperepechin/luci-theme-unified/releases) · [Holiday announcement](docs/holiday.md) · [Report a device](https://github.com/sperepechin/luci-theme-unified/issues/new?template=device.md)
+[Releases](https://github.com/sperepechin/luci-theme-unified/releases) · [Screenshot gallery](https://github.com/sperepechin/luci-theme-unified/blob/main/docs/gallery/README.md) · [Roadmap](https://github.com/sperepechin/luci-theme-unified/blob/main/docs/ROADMAP.md) · [Report a device](https://github.com/sperepechin/luci-theme-unified/issues/new?template=device.md)
 
-**0.9.4-beta.3 · Beta 3 candidate** — A LuCI theme for existing OpenWrt installations. Choose a light or dark palette, adjust card and background colors, arrange dashboard sections and inspect traffic, Ethernet links and diagnostics. Fonts and icons are bundled locally. No account or cloud service is required for the theme.
+**[0.9.4-beta.3 · Published prerelease](https://github.com/sperepechin/luci-theme-unified/releases/tag/v0.9.4-beta.3)** — A LuCI theme for existing OpenWrt installations. Choose a light or dark palette, adjust card and background colors, arrange dashboard sections and inspect traffic, Ethernet links and diagnostics. Fonts and icons are bundled locally. No account or cloud service is required for the theme.
 
 | Dark | Light |
 | --- | --- |
 | ![Network overview in dark mode](docs/dark.png) | ![Network overview in light mode](docs/light.png) |
 
-Network overview with simulated traffic and device data. Select either screenshot to enlarge it. This package contains no firmware image. Never upload it to Sysupgrade.
+Network overview with simulated traffic and device data. Select either screenshot to enlarge it.
+
+## Interface preview
+
+| Interfaces and Ethernet | Wi-Fi |
+| --- | --- |
+| [![Dark interface cards and physical port status](https://raw.githubusercontent.com/sperepechin/luci-theme-unified/main/docs/gallery/interfaces-dark.jpg)](https://github.com/sperepechin/luci-theme-unified/blob/main/docs/gallery/interfaces-dark.jpg) | [![Light Wi-Fi view](https://raw.githubusercontent.com/sperepechin/luci-theme-unified/main/docs/gallery/wifi-light.jpg)](https://github.com/sperepechin/luci-theme-unified/blob/main/docs/gallery/wifi-light.jpg) |
+| **Firewall zones** | **Optional AdGuard Home** |
+| [![Dark firewall zones and forwarding](https://raw.githubusercontent.com/sperepechin/luci-theme-unified/main/docs/gallery/firewall-dark.jpg)](https://github.com/sperepechin/luci-theme-unified/blob/main/docs/gallery/firewall-dark.jpg) | [![Light read-only AdGuard statistics](https://raw.githubusercontent.com/sperepechin/luci-theme-unified/main/docs/gallery/adguard-light.jpg)](https://github.com/sperepechin/luci-theme-unified/blob/main/docs/gallery/adguard-light.jpg) |
+
+[**Explore all 11 screenshots →**](https://github.com/sperepechin/luci-theme-unified/blob/main/docs/gallery/README.md) — includes DHCP, DNS, diagnostics, log and zone forwarding. Nine new images are actual offline renders of Beta 3 web files with simulated UCI/RPC and menu data. They are not a hardware compatibility claim.
+
+**This package contains no firmware image. Never upload it to Sysupgrade.**
+
+**Current status:** prerelease; automated lifecycle tests and provenance are available. Hardware, Windows and optional `full` acceptance are still pending. See the [status and release checklist](https://github.com/sperepechin/luci-theme-unified/blob/main/docs/ROADMAP.md).
 
 ## Compatibility
 
@@ -32,7 +46,7 @@ Use a clean Bootstrap installation on OpenWrt 25.12.x with LuCI ucode templates,
 **Bootstrap, Bootstrap Dark and Bootstrap Light are supported.** The installer activates Unified UI directly. It stops on third-party themes.
 
 1. Back up your settings, apply or revert pending changes and note your previous theme. Remove older TR.cmd or Universal Test 1 installations with their original tools first.
-2. Keep the desired Bootstrap variant selected under LuCI → System → System → Language and Style → Design. For an unmodified Beta 1 installation, use the new Beta 3 folder for all commands. Active Beta 1 defaults to plain Bootstrap on rollback. To save Dark or Light instead, select and apply it in LuCI **before** installing Beta 2.
+2. Keep the desired Bootstrap variant selected under LuCI → System → System → Language and Style → Design. For an unmodified Beta 1 installation, use the new Beta 3 folder for all commands. Active Beta 1 defaults to plain Bootstrap on rollback. To save Dark or Light instead, select and apply it in LuCI **before** installing Beta 3.
 3. Optionally run `uci get luci.main.mediaurlbase` over SSH. The returned path is output, not a command. Type `exit` to return to your computer. Keep SSH available for recovery.
 4. On your computer download [Unified-UI-0.9.4-beta.3.zip and SHA256SUMS](https://github.com/sperepechin/luci-theme-unified/releases/tag/v0.9.4-beta.3), verify SHA-256 and extract the entire ZIP. Open a terminal in the folder containing `UI.cmd` and `UI.tgz`. Install the OpenSSH client if needed. Substitute your router’s IPv4 address below.
 
@@ -70,7 +84,7 @@ Linux / macOS
 sh ui.sh install 192.168.1.1
 ```
 
-Stop on any error. Refresh the browser after installation. Replace install with one of these commands.
+Stop on any error. Refresh the browser after installation. The theme does not install LuCI language packs: if Russian is not available, use the matching `luci-i18n-base-ru` package from your firmware repositories (e.g. `apk update`, then `apk add luci-i18n-base-ru` in router SSH on supported 25.12.x), and select Russian in LuCI. Replace install with one of these commands.
 
 | Command | Effect |
 | --- | --- |
@@ -86,7 +100,7 @@ Full mode requires curl, jq, ip, jsonfilter and rpcd. It does not install extern
 
 ## Build and verification
 
-Run `bash build.sh` from the repository root on Linux with Python 3, Node.js, Bash, GNU tar and coreutils. Find the ZIP and SHA256SUMS in dist. GitHub Actions runs syntax checks and the simulated lifecycle tests. Tests use mock UCI, controller and service responses and a synthetic CSS fixture. They cannot establish hardware support. On-device testing of both install and rollback is welcome.
+To reproduce the published ZIP, check out the **release tag**; later main-branch documentation can change the bundled README bytes. Run `bash build.sh` from the repository root on Linux with Python 3, Node.js, Bash, GNU tar and coreutils. Find the ZIP and SHA256SUMS in dist. GitHub Actions runs syntax checks and the simulated lifecycle tests. Tests use mock UCI, controller and service responses and a synthetic CSS fixture. They cannot establish hardware support. On-device testing of both install and rollback is welcome.
 
 [Apache-2.0](LICENSE) · [Inter OFL-1.1](OFL.txt) · [Notices](NOTICE). Independent community project.
 
